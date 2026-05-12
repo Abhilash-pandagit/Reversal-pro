@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Reversal">
+<meta name="theme-color" content="#050810">
+<title>30-Day Reversal</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=JetBrains+Mono:wght@500;600&family=DM+Sans:wght@400;500;600&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#050810;color:#f1f5f9;font-family:'DM Sans',system-ui,sans-serif;overflow-x:hidden}
+input,button,select{font-family:inherit}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:#1e3a5f;border-radius:2px}
+.mono{font-family:'JetBrains Mono',monospace}
+.ub{font-family:'Unbounded',sans-serif}
+
+/* SETUP */
+#setup{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px 20px;
+  background:radial-gradient(circle at 15% 30%,#0d2040,transparent 55%),radial-gradient(circle at 85% 70%,#0a1e38,transparent 55%),#050810}
+.setup-box{max-width:380px;width:100%;text-align:center}
+.emoji-big{font-size:60px;margin-bottom:10px;display:block}
+.setup-title{font-family:'Unbounded',sans-serif;font-size:26px;font-weight:900;color:#f1f5f9;line-height:1.2;margin-bottom:8px}
+.setup-sub{color:#64748b;font-size:13px;margin-bottom:28px;line-height:1.5}
+
+/* CARDS */
+.card{background:#0f1523;border:1px solid #1e2d40;border-radius:12px;padding:15px;margin-bottom:13px}
+.card-label{font-family:'Unbounded',sans-serif;font-size:10px;letter-spacing:.1em;margin-bottom:9px}
+
+/* HEADER */
+#hdr{background:rgba(9,13,26,.97);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid #1e2d40;position:sticky;top:0;z-index:30;padding:13px 16px 0}
+.hdr-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px}
+.day-chip{display:flex;align-items:baseline;gap:5px}
+.day-num{font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:600;color:#f1f5f9}
+.day-of{font-family:'JetBrains Mono',monospace;font-size:13px;color:#475569}
+.wk-badge{font-size:11px;color:#64748b;background:#1e293b;border-radius:6px;padding:2px 8px;margin-left:6px}
+.wt-display{text-align:right}
+.wt-val{font-family:'JetBrains Mono',monospace;font-size:21px;font-weight:600}
+.wt-sub{font-size:11px;color:#64748b}
+.prog-track{height:3px;background:#1e293b;border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,#164e63,#2dd4bf);border-radius:2px;transition:width .5s}
+.tabs{display:flex;margin-top:0}
+.tab{flex:1;padding:12px 0;background:transparent;border:none;cursor:pointer;font-family:'Unbounded',sans-serif;
+  font-size:10px;letter-spacing:.1em;transition:color .2s;border-bottom:2px solid transparent;color:#475569}
+.tab.on{color:#2dd4bf;border-bottom-color:#2dd4bf}
+
+/* CONTENT */
+#content{max-width:640px;margin:0 auto;padding:17px 15px 90px}
+
+/* FORM */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:13px}
+.field label{display:block;font-size:11px;color:#64748b;margin-bottom:5px}
+.field input{width:100%;padding:10px 11px;background:#0b0f1c;border:1px solid #1e293b;border-radius:8px;
+  color:#f1f5f9;font-family:'JetBrains Mono',monospace;font-size:15px;transition:border-color .2s}
+.field input:focus{outline:none;border-color:#2dd4bf}
+.field input:disabled{color:#334155;background:#070a12;border-color:#0f1624;cursor:not-allowed}
+.field-hint{font-size:11px;margin-top:3px;height:14px}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:16px}
+.chk{display:flex;align-items:center;gap:9px;background:#0b0f1c;padding:10px 13px;border-radius:8px;
+  cursor:pointer;border:1px solid #1e293b;transition:border-color .2s}
+.chk input[type=checkbox]{width:16px;height:16px;cursor:pointer;accent-color:#4ade80;flex-shrink:0}
+.chk-label{font-size:13px;transition:color .2s}
+
+/* BUTTONS */
+.btn{width:100%;padding:13px;border:none;border-radius:10px;font-family:'Unbounded',sans-serif;
+  font-size:12px;font-weight:700;letter-spacing:.08em;cursor:pointer;transition:all .2s}
+.btn:active{transform:scale(.98)}
+.btn-teal{background:linear-gradient(135deg,#0d9488,#2dd4bf);color:#022c22}
+.btn-green{background:linear-gradient(135deg,#052e16,#166534);color:#4ade80}
+
+/* PBAR */
+.pbar{height:6px;background:#1e293b;border-radius:3px;margin-top:7px;overflow:hidden}
+.pbar-fill{height:100%;border-radius:3px;transition:width .5s}
+
+/* HEATMAP */
+.hmap{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-bottom:9px}
+.hm{aspect-ratio:1;border-radius:5px;display:flex;align-items:center;justify-content:center;
+  font-family:'JetBrains Mono',monospace;font-size:8px;font-weight:600;transition:transform .15s;cursor:default}
+.hm:active{transform:scale(1.3)}
+
+/* LEGEND */
+.legend{display:flex;gap:11px;flex-wrap:wrap}
+.leg{display:flex;align-items:center;gap:5px;font-size:10px;color:#64748b}
+.leg-dot{width:9px;height:9px;border-radius:3px;flex-shrink:0}
+
+/* WORKOUT BADGE */
+.wbadge{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  font-family:'Unbounded',sans-serif;font-size:9px;font-weight:700;flex-shrink:0}
+
+/* FOOD ROW */
+.food-row{display:flex;gap:11px;padding:9px 3px;border-bottom:1px solid #1e293b}
+.food-row:last-child{border-bottom:none}
+
+/* RULE */
+.rule{display:flex;gap:13px;align-items:flex-start;background:#0f1523;border:1px solid #1e293b;
+  border-radius:10px;padding:12px 13px;margin-bottom:8px}
+
+/* SMOKE PHASES */
+.smk-phases{display:flex;gap:6px;margin-top:10px}
+.smk-ph{flex:1;padding:8px;border-radius:8px;text-align:center;border:1px solid}
+
+/* SECTION TITLE */
+.stitle{font-family:'Unbounded',sans-serif;font-size:10px;letter-spacing:.12em;color:#64748b;margin-bottom:11px}
+
+/* WEEK GOALS */
+.wk-goals{display:flex;gap:6px;margin-top:10px}
+.wk-goal{flex:1;text-align:center;padding:6px 4px;border-radius:6px;border:1px solid}
+
+/* ANIM */
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.fu{animation:fadeUp .28s ease forwards}
+
+/* SLIP BOX */
+.slip{background:linear-gradient(135deg,#0c1607,#14532d);border:1px solid #166534;border-radius:12px;padding:16px;margin-top:8px}
+.slip-quote{margin-top:12px;padding:10px 14px;background:rgba(74,222,128,.1);border-radius:8px;
+  border-left:3px solid #4ade80;font-size:13px;font-weight:600;color:#4ade80;font-family:'DM Sans',sans-serif}
+
+/* INSTALL BANNER */
+#install-banner{display:none;position:fixed;bottom:0;left:0;right:0;z-index:100;
+  background:#0f1523;border-top:1px solid #2dd4bf;padding:14px 18px;
+  flex-direction:column;gap:8px;box-shadow:0 -4px 20px rgba(45,212,191,.2)}
+#install-banner p{font-size:13px;color:#94a3b8}
+#install-banner p strong{color:#f1f5f9}
+.banner-btns{display:flex;gap:10px}
+.banner-btns button{flex:1;padding:9px;border:none;border-radius:8px;font-family:'Unbounded',sans-serif;font-size:10px;font-weight:700;cursor:pointer;letter-spacing:.06em}
+#install-btn{background:#2dd4bf;color:#022c22}
+#dismiss-btn{background:#1e293b;color:#64748b}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="install-banner">
+  <p>📲 <strong>Install as App</strong> — works offline, saves to home screen</p>
+  <div class="banner-btns">
+    <button id="install-btn">ADD TO HOME SCREEN</button>
+    <button id="dismiss-btn">NOT NOW</button>
+  </div>
+</div>
+
+<script>
+// ─────────────────────── DATA ───────────────────────────
+const WEEK1=[
+  {day:'Mon',time:'6:30 AM',type:'S',label:'Elliptical 25 min + Dumbbell circuit',dur:'40 min'},
+  {day:'Tue',time:'6:30 AM',type:'C',label:'Brisk outdoor walk',dur:'35 min'},
+  {day:'Wed',time:'6:30 PM',type:'C',label:'Elliptical 30 min + stretching',dur:'40 min'},
+  {day:'Thu',time:'6:30 PM',type:'S',label:'Dumbbell upper body',dur:'30 min'},
+  {day:'Fri',time:'6:30 AM',type:'S',label:'Elliptical 25 min + lower body bodyweight',dur:'40 min'},
+  {day:'Sat',time:'7:00 AM',type:'C',label:'Long brisk outdoor walk',dur:'50 min'},
+  {day:'Sun',time:'7:00 AM',type:'R',label:'Easy walk + stretch',dur:'30 min'},
+];
+const WEEK2=[
+  {day:'Mon',time:'6:30 AM',type:'S',label:'Gym: Push Day — chest, shoulders, triceps',dur:'45 min'},
+  {day:'Tue',time:'6:30 AM',type:'C',label:'Treadmill / Elliptical — talking pace',dur:'35 min'},
+  {day:'Wed',time:'6:30 PM',type:'S',label:'Gym: Pull Day — back, biceps',dur:'45 min'},
+  {day:'Thu',time:'6:30 PM',type:'C',label:'Treadmill / Elliptical — talking pace',dur:'35 min'},
+  {day:'Fri',time:'6:30 AM',type:'S',label:'Gym: Leg Day',dur:'45 min'},
+  {day:'Sat',time:'7:00 AM',type:'C',label:'Treadmill / Elliptical — talking pace',dur:'35 min'},
+  {day:'Sun',time:'7:00 AM',type:'R',label:'60-min walk — Necklace Road / KBR Park',dur:'60 min'},
+];
+const FOOD=[
+  {t:'6:00–7:30 AM',item:'Pre-workout fruit',note:'Only on workout mornings (Mon/Tue/Fri/Sat/Sun)'},
+  {t:'8:00–9:00 AM',item:'Breakfast',note:'1 katori salad + sprouts + dal item + chutney'},
+  {t:'1:00–2:00 PM',item:'Lunch',note:'1 katori salad + cooked veg + 1.5 katori dal + grain'},
+  {t:'4:00–4:30 PM',item:'Smoothie + nuts + seeds',note:'+ 10g protein powder — NOT optional'},
+  {t:'7:00–8:00 PM',item:'Dinner',note:'Same as lunch. Last bite by 8 PM sharp'},
+];
+const RULES=[
+  {icon:'🌙',r:'Sleep 7.5–8 hours',d:'Lights out 10:30 PM, up 6:00 AM. Phone in another room.'},
+  {icon:'🧃',r:'Zero sugar drinks',d:'No Coke, Pepsi, Frooti, packaged juice. Water/coffee/green tea only.'},
+  {icon:'🍷',r:'No alcohol — 30 days',d:'Resume after Day 30 if you want.'},
+  {icon:'🫁',r:'5-min breathing nightly',d:'4-7-8 breathing × 5 cycles. Drops BP and cortisol.'},
+  {icon:'🖥️',r:'Stand every 60 min (WFH)',d:'Set phone timer. Walk to kitchen and back. Drink water.'},
+];
+const WK_GOALS={7:94,14:93,21:92,30:91.5};
+const TC={
+  S:{bg:'#1e1b4b',bc:'#4338ca',tc:'#818cf8',lbl:'STR'},
+  C:{bg:'#052e16',bc:'#166534',tc:'#4ade80',lbl:'CAR'},
+  R:{bg:'#1e293b',bc:'#334155',tc:'#64748b',lbl:'REC'},
+};
+
+// ─────────────────────── STATE ──────────────────────────
+const LS = {
+  get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e){return null;} },
+  set: (k,v) => { try { localStorage.setItem(k,JSON.stringify(v)); } catch(e){} },
+};
+let S = {
+  startDate: LS.get('rv_start') || null,
+  logs: LS.get('rv_logs') || {},
+  tab: 'today',
+};
+
+// ─────────────────────── HELPERS ────────────────────────
+const $ = id => document.getElementById(id);
+const pct = (v,m) => Math.min(100,Math.max(0,(v/m)*100)).toFixed(1);
+const f1 = n => (typeof n==='number'?n:parseFloat(n)).toFixed(1);
+
+function curDay(){
+  if(!S.startDate) return 1;
+  const d=Math.floor((Date.now()-new Date(S.startDate).getTime())/86400000)+1;
+  return Math.max(1,Math.min(30,d));
+}
+function smokeLim(d){ return d<=7?2:d<=14?1:0; }
+function workout(d){
+  const w=Math.ceil(d/7), i=(d-1)%7;
+  return (w===1?WEEK1:WEEK2)[i];
+}
+function latestWt(){
+  const d=curDay();
+  for(let i=d;i>=1;i--){ const w=S.logs[i]?.weight; if(w!=null) return parseFloat(w); }
+  return null;
+}
+function stepsStreak(){
+  let s=0;
+  for(let d=curDay()-1;d>=1;d--){ if((S.logs[d]?.steps||0)>=8000)s++;else break; }
+  return s;
+}
+function sfStreak(){
+  let s=0;
+  for(let d=curDay()-1;d>=1;d--){ if(S.logs[d]?.cigs!=null&&S.logs[d].cigs===0)s++;else break; }
+  return s;
+}
+function wkWorkouts(){
+  const day=curDay(), wk=Math.ceil(day/7), ws=(wk-1)*7+1, ct=[0];
+  for(let i=0;i<7;i++) if(S.logs[ws+i]?.workout) ct[0]++;
+  return ct[0];
+}
+function fastDays(){ return Object.values(S.logs).filter(l=>l?.fasted).length; }
+
+// ─────────────────────── RENDER ─────────────────────────
+function rSetup(){
+  const td=new Date().toISOString().split('T')[0];
+  return `<div id="setup"><div class="setup-box fu">
+    <span class="emoji-big">🎯</span>
+    <div class="setup-title">THE 30-DAY<br><span style="color:#2dd4bf">REVERSAL</span></div>
+    <div class="setup-sub">95 → 91.5 kg &nbsp;·&nbsp; Quit smoking by Day 15 &nbsp;·&nbsp; 8,000 steps daily<br>Your data saves on this device automatically.</div>
+    <div class="card" style="text-align:left;margin-bottom:18px">
+      <div style="font-size:12px;color:#94a3b8;margin-bottom:9px">WHEN DID YOU START THE PLAN?</div>
+      <input type="date" id="di" value="${td}" max="${td}"
+        style="width:100%;padding:11px 13px;background:#0b0f1c;border:1px solid #1e3a5f;border-radius:9px;color:#f1f5f9;font-family:'JetBrains Mono',monospace;font-size:16px;margin-bottom:7px">
+      <div style="font-size:11px;color:#475569">Pick today if you're starting now. You can't change this later without clearing data.</div>
+    </div>
+    <button class="btn btn-teal" onclick="doStart()">BEGIN THE PLAN →</button>
+    <div style="font-size:11px;color:#334155;margin-top:14px">Works offline after first load · Installable as Android app</div>
+  </div></div>`;
+}
+
+function rHeader(){
+  const day=curDay(), wk=Math.ceil(day/7), lw=latestWt();
+  const wLost=lw!=null?(95-lw).toFixed(1):0;
+  return `<div id="hdr">
+    <div class="hdr-row">
+      <div>
+        <div class="ub" style="font-size:10px;color:#2dd4bf;letter-spacing:.12em;margin-bottom:2px">THE REVERSAL PLAN</div>
+        <div class="day-chip">
+          <span class="day-num">DAY ${day}</span>
+          <span class="day-of">/30</span>
+          <span class="wk-badge">WK${wk}</span>
+        </div>
+      </div>
+      <div class="wt-display">
+        <div class="wt-val" style="color:${lw?'#2dd4bf':'#475569'}">${lw?f1(lw)+' kg':'95 kg'}</div>
+        <div class="wt-sub">${parseFloat(wLost)>0?'▼ '+wLost+' kg lost':'start weight'}</div>
+      </div>
+    </div>
+    <div class="prog-track"><div class="prog-fill" style="width:${pct(day,30)}%"></div></div>
+    <div class="tabs">
+      ${['today','progress','plan'].map(t=>`<button class="tab${S.tab===t?' on':''}" onclick="swTab('${t}')">${t.toUpperCase()}</button>`).join('')}
+    </div>
+  </div>`;
+}
+
+function rToday(){
+  const day=curDay(), wk=Math.ceil(day/7), idx=(day-1)%7;
+  const isSun=idx===6, lim=smokeLim(day), wkt=workout(day), sfs=sfStreak(), tc=TC[wkt.type];
+  const log=S.logs[day]||{};
+  return `<div class="fu">
+  <!-- Smoking -->
+  <div style="background:${lim===0?'linear-gradient(135deg,#052e16,#14532d)':'linear-gradient(135deg,#1c1007,#431407)'};
+    border:1px solid ${lim===0?'#166534':'#7c2d12'};border-radius:12px;padding:13px 16px;margin-bottom:13px;
+    display:flex;justify-content:space-between;align-items:center">
+    <div>
+      <div class="ub" style="font-size:10px;letter-spacing:.1em;color:${lim===0?'#4ade80':'#fb923c'};margin-bottom:4px">SMOKING TARGET TODAY</div>
+      <div class="mono" style="font-size:24px;font-weight:600;color:${lim===0?'#4ade80':'#fb923c'}">${lim===0?'🚭 ZERO':'MAX '+lim+'/day'}</div>
+    </div>
+    <div style="text-align:right">
+      <div style="font-size:26px">${lim===0?'🔥':lim===1?'⚠️':'🚬'}</div>
+      ${sfs>0?`<div class="mono" style="font-size:11px;color:#4ade80">${sfs}d smoke-free</div>`:''}
+    </div>
+  </div>
+
+  <!-- Workout -->
+  <div class="card">
+    <div class="card-label" style="color:#64748b">TODAY'S WORKOUT · ${wkt.day.toUpperCase()} · ${wkt.time} · WK${wk}</div>
+    <div style="display:flex;gap:12px;align-items:flex-start">
+      <div class="wbadge" style="background:${tc.bg};border:1px solid ${tc.bc};color:${tc.tc}">${tc.lbl}</div>
+      <div>
+        <div style="font-size:15px;font-weight:600;color:#f1f5f9;margin-bottom:3px">${wkt.label}</div>
+        <div class="mono" style="font-size:12px;color:#64748b">${wkt.dur}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Log form -->
+  <div class="card">
+    <div class="card-label" style="color:#2dd4bf">TODAY'S LOG — DAY ${day}</div>
+    <div class="grid2">
+      <div class="field">
+        <label>👟 STEPS TODAY</label>
+        <input type="number" id="fs" inputmode="numeric" placeholder="e.g. 9500" value="${log.steps||''}">
+        <div class="field-hint" id="sh"></div>
+      </div>
+      <div class="field">
+        <label>💊 HOME BP (avg)</label>
+        <input type="text" id="fb" placeholder="e.g. 128/82" value="${log.bp||''}">
+      </div>
+      <div class="field">
+        <label>🚬 CIGARETTES SMOKED</label>
+        <input type="number" id="fc" inputmode="numeric" min="0" max="10" placeholder="limit: ${lim}" value="${log.cigs!=null?log.cigs:''}">
+        <div class="field-hint" id="ch"></div>
+      </div>
+      <div class="field">
+        <label style="color:${isSun?'#f1f5f9':'#334155'}">⚖️ WEIGHT ${isSun?'☀️ Today!':'(Sundays only)'}</label>
+        <input type="number" id="fw" inputmode="decimal" step="0.1" placeholder="${isSun?'fasted, post-toilet':'Sunday only'}"
+          ${isSun?'':'disabled'} value="${log.weight!=null?log.weight:''}">
+      </div>
+    </div>
+    <div class="checks">
+      <label class="chk" id="cw" style="border-color:${log.workout?'#166534':'#1e293b'}">
+        <input type="checkbox" id="fwo" ${log.workout?'checked':''} onchange="updChk()">
+        <span class="chk-label" id="cwl" style="color:${log.workout?'#4ade80':'#94a3b8'}">💪 Workout done?</span>
+      </label>
+      <label class="chk" id="cf" style="border-color:${log.fasted?'#164e63':'#1e293b'}">
+        <input type="checkbox" id="ffa" ${log.fasted?'checked':''} onchange="updChk()">
+        <span class="chk-label" id="cfl" style="color:${log.fasted?'#2dd4bf':'#94a3b8'}">⏱️ Fasted 14 hrs?</span>
+      </label>
+    </div>
+    <button class="btn btn-teal" id="svb" onclick="saveLog()">SAVE DAY ${day} LOG</button>
+  </div>
+
+  <!-- Non-negotiables -->
+  <div class="card" style="background:#0a0e1a">
+    <div class="card-label" style="color:#475569">TODAY'S NON-NEGOTIABLES</div>
+    ${[['💧','3 litres water','Carry 1L bottle, refill 3× throughout the day'],
+       ['🚶','15-min walk after lunch + dinner','Drops post-meal glucose by ~12%'],
+       ['⏰','Last bite by 8 PM sharp','First bite after 10 AM — 14-hr overnight fast']
+    ].map(([ic,r,d])=>`<div style="display:flex;gap:11px;margin-bottom:9px;align-items:flex-start">
+      <span style="font-size:18px;flex-shrink:0">${ic}</span>
+      <div><div style="font-size:13px;color:#e2e8f0;font-weight:500">${r}</div>
+      <div style="font-size:11px;color:#475569">${d}</div></div></div>`).join('')}
+  </div>
+  </div>`;
+}
+
+function rProgress(){
+  const day=curDay(), lw=latestWt(), wLost=lw!=null?+(95-lw).toFixed(1):0;
+  const lim=smokeLim(day), sfs=sfStreak(), ss=stepsStreak(), ww=wkWorkouts(), fd=fastDays(), wk=Math.ceil(day/7);
+  return `<div class="fu">
+  <div class="stitle">THE 5 TARGETS — HIT 3 OF 5 = SUCCESS · HIT 5 = TRANSFORMATION</div>
+
+  <!-- Weight -->
+  <div class="card" style="border-color:#1e3a5f">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <div>
+        <div class="card-label" style="color:#60a5fa;margin-bottom:3px">⚖️ LOSE 3.5 KG</div>
+        <div class="mono" style="font-size:17px">${lw?f1(lw)+' kg':'—'}<span style="font-size:12px;color:#475569"> / 91.5 kg</span></div>
+      </div>
+      <div style="text-align:right">
+        <div class="mono" style="font-size:22px;font-weight:600;color:${wLost>=3.5?'#4ade80':'#60a5fa'}">${wLost>0?'−'+f1(wLost):'0'}<span style="font-size:12px"> kg</span></div>
+        <div style="font-size:11px;color:#64748b">${pct(wLost,3.5)}% done</div>
+      </div>
+    </div>
+    <div class="pbar"><div class="pbar-fill" style="width:${pct(wLost,3.5)}%;background:linear-gradient(90deg,#1d4ed888,#60a5fa)"></div></div>
+    <div class="wk-goals">
+      ${Object.entries(WK_GOALS).map(([d,kg])=>{
+        const w=Math.ceil(parseInt(d)/7), act=wk===w;
+        return `<div class="wk-goal" style="background:${act?'#172554':'#0b0f1c'};border-color:${act?'#1d4ed8':'#1e293b'}">
+          <div class="ub" style="font-size:8px;color:${act?'#60a5fa':'#475569'};margin-bottom:2px">W${w}</div>
+          <div class="mono" style="font-size:12px;color:#94a3b8">${kg}</div></div>`;
+      }).join('')}
+    </div>
+  </div>
+
+  <!-- Smoking -->
+  <div class="card" style="border-color:#431407">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div>
+        <div class="card-label" style="color:#fb923c;margin-bottom:3px">🚭 QUIT BY DAY 21</div>
+        <div style="font-size:13px;color:#94a3b8">${lim===0?'You are in the smoke-free phase!':'Currently: max '+lim+' cigs/day'}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="mono" style="font-size:22px;font-weight:600;color:${sfs>0?'#4ade80':'#fb923c'}">${sfs}<span style="font-size:12px"> days</span></div>
+        <div style="font-size:11px;color:#64748b">smoke-free</div>
+      </div>
+    </div>
+    <div class="smk-phases">
+      ${[{ph:'Days 1–7',n:2,c:'#f97316'},{ph:'Days 8–14',n:1,c:'#fb923c'},{ph:'Days 15–30',n:0,c:'#4ade80'}].map(({ph,n,c})=>{
+        const act=(n===2&&day<=7)||(n===1&&day>7&&day<=14)||(n===0&&day>14);
+        return `<div class="smk-ph" style="background:${act?c+'22':'#0b0f1c'};border-color:${act?c:'#1e293b'}">
+          <div class="ub" style="font-size:8px;color:${act?c:'#475569'};margin-bottom:3px">${ph}</div>
+          <div class="mono" style="font-size:15px;color:${act?c:'#334155'}">${n===0?'🚭':n+'/day'}</div></div>`;
+      }).join('')}
+    </div>
+  </div>
+
+  <!-- Steps -->
+  <div class="card" style="border-color:#14532d">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <div><div class="card-label" style="color:#4ade80;margin-bottom:3px">👟 8,000+ STEPS/DAY</div>
+      <div style="font-size:13px;color:#94a3b8">Daily steps streak</div></div>
+      <div style="text-align:right">
+        <div class="mono" style="font-size:22px;font-weight:600;color:#4ade80">${ss}<span style="font-size:12px"> days</span></div>
+        <div style="font-size:11px;color:#64748b">in a row</div></div>
+    </div>
+    <div class="pbar"><div class="pbar-fill" style="width:${pct(ss,30)}%;background:linear-gradient(90deg,#14532d88,#4ade80)"></div></div>
+  </div>
+
+  <!-- Workouts -->
+  <div class="card" style="border-color:#312e81">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div><div class="card-label" style="color:#818cf8;margin-bottom:3px">💪 5 WORKOUTS/WEEK</div>
+      <div style="font-size:13px;color:#94a3b8">Week ${wk} progress</div></div>
+      <div style="text-align:right">
+        <div class="mono" style="font-size:22px;font-weight:600;color:${ww>=5?'#4ade80':'#818cf8'}">${ww}/5</div>
+        <div style="font-size:11px;color:#64748b">this week</div></div>
+    </div>
+    <div style="display:flex;gap:6px">
+      ${Array.from({length:5},(_,i)=>`<div style="flex:1;height:26px;border-radius:6px;background:${i<ww?'#4338ca':'#1e293b'};border:1px solid ${i<ww?'#818cf8':'#334155'};display:flex;align-items:center;justify-content:center;font-size:13px">${i<ww?'✓':''}</div>`).join('')}
+    </div>
+  </div>
+
+  <!-- Fasting -->
+  <div class="card" style="border-color:#4a1d96">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <div><div class="card-label" style="color:#c084fc;margin-bottom:3px">⏱️ 14-HR FAST DAILY</div>
+      <div style="font-size:13px;color:#94a3b8">10 AM → 8 PM eating window</div></div>
+      <div style="text-align:right">
+        <div class="mono" style="font-size:22px;font-weight:600;color:#c084fc">${fd}</div>
+        <div style="font-size:11px;color:#64748b">days fasted</div></div>
+    </div>
+    <div class="pbar"><div class="pbar-fill" style="width:${pct(fd,Math.max(1,day-1))}%;background:linear-gradient(90deg,#4a1d9688,#c084fc)"></div></div>
+    <div style="font-size:11px;color:#475569;margin-top:5px">${fd}/${Math.max(0,day-1)} days logged</div>
+  </div>
+
+  <!-- Heatmap -->
+  <div class="stitle">30-DAY OVERVIEW</div>
+  <div class="card">
+    <div class="hmap">
+      ${Array.from({length:30},(_,i)=>{
+        const d=i+1, log=S.logs[d], isFut=d>day, isTd=d===day;
+        const sc=log?[((log.steps||0)>=8000),log.workout,log.fasted,(log.cigs!=null&&log.cigs<=smokeLim(d))].filter(Boolean).length:0;
+        const bg=isFut?'#1e293b':!log?'#334155':sc>=4?'#22c55e':sc>=3?'#84cc16':sc>=2?'#eab308':'#ef4444';
+        const tc2=isFut?'#334155':isTd?'#2dd4bf':'#f1f5f9';
+        return `<div class="hm" title="Day ${d}${log?': '+sc+'/4 targets':' — not logged'}"
+          style="background:${isTd?'transparent':bg};border:${isTd?'2px solid #2dd4bf':'1px solid transparent'};color:${tc2}">${d}</div>`;
+      }).join('')}
+    </div>
+    <div class="legend">
+      ${[['#22c55e','All 4'],['#84cc16','3/4'],['#eab308','2/4'],['#ef4444','0-1/4'],['#334155','Not logged'],['#1e293b','Future']].map(([c,l])=>`
+      <div class="leg"><div class="leg-dot" style="background:${c}"></div>${l}</div>`).join('')}
+    </div>
+  </div>
+  </div>`;
+}
+
+function rPlan(){
+  const day=curDay(), wk=Math.ceil(day/7), idx=(day-1)%7;
+  const sch=wk===1?WEEK1:WEEK2;
+  return `<div class="fu">
+  <!-- Workout schedule -->
+  <div class="stitle">WORKOUT SCHEDULE — ${wk===1?'WEEK 1 (AT HOME)':'WEEK 2+ (GYM)'}</div>
+  <div class="card">
+    ${sch.map((w,i)=>{
+      const isTd=i===idx, tc=TC[w.type];
+      return `<div style="display:flex;align-items:center;gap:10px;padding:9px 3px;border-bottom:${i<6?'1px solid #1e293b':'none'};${isTd?'background:rgba(45,212,191,.04);border-radius:8px':''}">
+        <div class="ub" style="width:30px;font-size:9px;color:${isTd?'#2dd4bf':'#475569'}">${w.day.toUpperCase()}</div>
+        <div style="width:30px;height:24px;border-radius:5px;display:flex;align-items:center;justify-content:center;background:${tc.bg};border:1px solid ${tc.bc};font-family:'Unbounded',sans-serif;font-size:8px;font-weight:700;color:${tc.tc};flex-shrink:0">${tc.lbl}</div>
+        <div style="flex:1"><div style="font-size:12px;color:${isTd?'#f1f5f9':'#94a3b8'};font-weight:${isTd?600:400}">${w.label}</div>
+        <div class="mono" style="font-size:9px;color:#475569">${w.time} · ${w.dur}</div></div>
+        ${isTd?`<div class="ub" style="font-size:8px;color:#2dd4bf">TODAY</div>`:''}
+      </div>`;
+    }).join('')}
+  </div>
+
+  <!-- Food -->
+  <div class="stitle">EATING WINDOW — FFD PHASE 2</div>
+  <div class="card">
+    ${FOOD.map((f,i)=>`<div class="food-row" ${i===FOOD.length-1?'style="border-bottom:none"':''}>
+      <div class="mono" style="width:82px;font-size:9px;color:#2dd4bf;flex-shrink:0;padding-top:2px">${f.t}</div>
+      <div><div style="font-size:13px;font-weight:600;color:#e2e8f0;margin-bottom:2px">${f.item}</div>
+      <div style="font-size:11px;color:#475569">${f.note}</div></div></div>`).join('')}
+    <div style="margin-top:11px;padding:9px 12px;background:#0b0f1c;border-radius:8px;border:1px solid #1e3a5f;font-size:12px;color:#60a5fa">
+      🕙 <strong>First bite after 10 AM · Last bite by 8 PM</strong> — 14-hr overnight fast daily
+    </div>
+  </div>
+
+  <!-- Lifestyle rules -->
+  <div class="stitle">LIFESTYLE RULES — DON'T BREAK THESE</div>
+  ${RULES.map(r=>`<div class="rule"><span style="font-size:21px;flex-shrink:0">${r.icon}</span>
+    <div><div style="font-size:13px;font-weight:600;color:#e2e8f0;margin-bottom:2px">${r.r}</div>
+    <div style="font-size:11px;color:#475569">${r.d}</div></div></div>`).join('')}
+
+  <!-- If you slip -->
+  <div class="slip">
+    <div class="stitle" style="color:#4ade80">IF YOU SLIP</div>
+    ${[['Missed workout','Walk 30 min. Never skip the next one.'],
+       ['Extra cigarette','Don\'t quit the plan. Smoke one less tomorrow.'],
+       ['Ate sweets at a function','Skip next meal\'s grain portion. Move on.'],
+       ['Weight stalled a week','Check sleep + steps first. Don\'t cut calories.'],
+       ['BP went up','Don\'t panic. Call your doctor. Continue the plan.'],
+    ].map(([s,a])=>`<div style="display:flex;gap:9px;margin-bottom:8px">
+      <span class="mono" style="color:#f87171;font-size:13px;flex-shrink:0">✗</span>
+      <div><span style="font-size:13px;font-weight:600;color:#fca5a5">${s}: </span><span style="font-size:13px;color:#86efac">${a}</span></div>
+    </div>`).join('')}
+    <div class="slip-quote">"One bad day doesn't ruin a month. Quitting does."</div>
+  </div>
+  </div>`;
+}
+
+// ─────────────────────── ACTIONS ────────────────────────
+function doStart(){
+  const d=$('di').value;
+  if(!d) return;
+  S.startDate=d;
+  LS.set('rv_start',d);
+  renderAll();
+}
+
+function swTab(t){
+  S.tab=t;
+  renderAll();
+  window.scrollTo(0,0);
+}
+
+function updChk(){
+  const wo=$('fwo').checked, fa=$('ffa').checked;
+  $('cw').style.borderColor=wo?'#166534':'#1e293b';
+  $('cwl').style.color=wo?'#4ade80':'#94a3b8';
+  $('cf').style.borderColor=fa?'#164e63':'#1e293b';
+  $('cfl').style.color=fa?'#2dd4bf':'#94a3b8';
+}
+
+function saveLog(){
+  const day=curDay();
+  const steps=parseInt($('fs').value)||0;
+  const bp=$('fb').value.trim();
+  const cigsRaw=$('fc').value;
+  const cigs=cigsRaw!==''?parseInt(cigsRaw):null;
+  const workout=$('fwo').checked;
+  const fasted=$('ffa').checked;
+  const wRaw=$('fw')?$('fw').value:'';
+  const weight=wRaw?parseFloat(wRaw):null;
+  S.logs[day]={steps,bp,cigs,workout,fasted,weight};
+  LS.set('rv_logs',S.logs);
+  const btn=$('svb');
+  btn.textContent='✓ SAVED!';
+  btn.className='btn btn-green';
+  setTimeout(()=>renderAll(),1400);
+}
+
+// live hints on steps/cigs inputs
+document.addEventListener('input',e=>{
+  if(e.target.id==='fs'){
+    const v=parseInt(e.target.value)||0, h=$('sh');
+    if(h){ h.textContent=v>=8000?'✓ Target hit!':'Need '+(8000-v)+' more'; h.style.color=v>=8000?'#4ade80':'#f97316'; }
+  }
+  if(e.target.id==='fc'){
+    const v=parseInt(e.target.value)||0, lim=smokeLim(curDay()), h=$('ch');
+    if(h){ h.textContent=v>lim?'⚠️ Over today\'s limit':''; h.style.color='#ef4444'; }
+  }
+});
+
+function renderAll(){
+  const root=$('root');
+  if(!S.startDate){ root.innerHTML=rSetup(); return; }
+  const body=S.tab==='today'?rToday():S.tab==='progress'?rProgress():rPlan();
+  root.innerHTML=rHeader()+`<div id="content">${body}</div>`;
+}
+
+// ─────────────────────── PWA MANIFEST ───────────────────
+(()=>{
+  const m={name:'30-Day Reversal — Abhilash',short_name:'Reversal',
+    description:'Personal 30-day health reversal tracker',start_url:'./',
+    display:'standalone',orientation:'portrait',background_color:'#050810',theme_color:'#2dd4bf',
+    icons:[{src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23050810'/%3E%3Ctext y='72' x='50' text-anchor='middle' font-size='65'%3E%F0%9F%8E%AF%3C/text%3E%3C/svg%3E",
+      sizes:'192x192',type:'image/svg+xml',purpose:'any maskable'}]};
+  try{
+    const b=new Blob([JSON.stringify(m)],{type:'application/json'});
+    const l=document.createElement('link');
+    l.rel='manifest'; l.href=URL.createObjectURL(b);
+    document.head.appendChild(l);
+  }catch(e){}
+})();
+
+// ─────────────────────── INSTALL PROMPT ─────────────────
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault(); deferredPrompt=e;
+  const banner=$('install-banner');
+  if(banner) banner.style.display='flex';
+});
+document.addEventListener('click',e=>{
+  if(e.target.id==='install-btn'&&deferredPrompt){
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(()=>{ deferredPrompt=null; $('install-banner').style.display='none'; });
+  }
+  if(e.target.id==='dismiss-btn'){
+    $('install-banner').style.display='none';
+  }
+});
+
+// ─────────────────────── INIT ───────────────────────────
+renderAll();
+</script>
+</body>
+</html>
